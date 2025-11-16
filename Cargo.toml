@@ -1,0 +1,28 @@
+[package]
+name = "menu-to-playpause"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"  # 新增：指定构建脚本
+
+[dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input_KeyboardAndMouse"
+]}
+
+
+# 生产版编译配置
+[profile.release]
+# 1. 代码优化等级：s 表示“尺寸优先”（适合工具类程序），z 比 s 更激进（体积更小但可能牺牲极少量性能）
+opt-level = "s"  # 可选值：1/2/3（性能优先）、s/z（尺寸优先）
+# 2. 移除调试信息（默认 release 已关闭，显式声明更保险）
+debug = false
+# 3. 启用链接时优化（LTO）：进一步减小体积、提升性能（会增加编译时间）
+lto = true
+# 4. 启用代码生成单元合并（减少二进制体积）
+codegen-units = 1
+# 5. 移除未使用的代码（树摇优化，默认启用，显式声明）
+panic = "abort"  # 崩溃时直接退出（而非生成 panic 回溯），减少二进制体积
+strip = "debuginfo"  # 移除所有调试符号（Windows 下需确保安装了 MSVC 工具链）
